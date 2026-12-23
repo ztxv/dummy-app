@@ -1,0 +1,50 @@
+name: Windows check
+
+# Follows the README on a real Windows machine. It deploys nothing.
+on:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        node: ['22.13.0', '24', '26']
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: ${{ matrix.node }}
+      - run: npm install
+      - run: npm test
+      - name: Start the app, log in, and check it only listens on localhost
+        run: |
+          $server = Start-Process -FilePath npm.cmd -ArgumentList 'start' -PassThru -NoNewWindow
+          try {
+            $ready = $false
+            foreach ($i in 1..30) {
+              try { Invoke-WebRequest http://localhost:3000 -UseBasicParsing | Out-Null; $ready = $true; break }
+              catch { Start-Sleep 1 }
+            }
+            if (-not $ready) { throw 'The server did not start' }
+
+            $body = @{ email = 'alex@example.com'; password = 'password123' } | ConvertTo-Json
+            $me = Invoke-RestMethod -Method Post -Uri http://localhost:3000/api/auth/login -ContentType 'application/json' -Body $body -SessionVariable session
+            if ($me.household.name -ne 'Maple Street') { throw 'The sample login failed' }
+            $dashboard = Invoke-RestMethod http://localhost:3000/api/dashboard -WebSession $session
+            if ($dashboard.expenses.Count -lt 1) { throw 'No sample expenses' }
+
+            $listening = Get-NetTCPConnection -State Listen -LocalPort 3000
+            $listening | Format-Table LocalAddress, LocalPort
+            if ($listening | Where-Object LocalAddress -ne '127.0.0.1') { throw 'Listening beyond localhost' }
+
+            npm run reset
+            if ($LASTEXITCODE -ne 0) { throw 'npm run reset failed' }
+          } finally {
+            taskkill /PID $server.Id /T /F
+          }

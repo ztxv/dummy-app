@@ -91,7 +91,7 @@ export function seedIfEmpty(db: Db): boolean {
     addExpense(maple, 'Internet', 6000, alex, flat, 6);
     addExpense(maple, 'Friday pizza', 4200, sam, [alex, sam], 4, [[alex, 'Extra olives were my call.']]);
     addExpense(maple, 'Dish soap and sponges', 1347, alex, flat, 2);
-    addPayment(maple, sam, alex, 2500, 12);
+    addPayment(maple, sam, alex, 1000, 12);
 
     addExpense(birch, 'Water bill', 4820, jordan, [jordan, casey], 14);
     addExpense(birch, 'Cat litter and food', 3699, casey, [jordan, casey], 5, [[casey, 'Biscuit says thanks.']]);
