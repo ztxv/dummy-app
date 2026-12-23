@@ -43,19 +43,19 @@ function expenses(db: Db, householdId: number, onlyId: number | null = null): Ex
               created_by AS createdBy, created_at AS createdAt,
               (SELECT COUNT(*) FROM notes WHERE notes.expense_id = expenses.id) AS noteCount
        FROM expenses
-       WHERE household_id = ?1 AND (?2 IS NULL OR id = ?2)
+       WHERE household_id = ? AND (? IS NULL OR id = ?)
        ORDER BY created_at DESC, id DESC`,
     )
-    .all(householdId, onlyId) as unknown as Omit<Expense, 'shares'>[];
+    .all(householdId, onlyId, onlyId) as unknown as Omit<Expense, 'shares'>[];
 
   const shares = db
     .prepare(
       `SELECT expense_id AS expenseId, user_id AS userId, share_cents AS shareCents
        FROM expense_shares JOIN expenses ON expenses.id = expense_shares.expense_id
-       WHERE household_id = ?1 AND (?2 IS NULL OR expenses.id = ?2)
+       WHERE household_id = ? AND (? IS NULL OR expenses.id = ?)
        ORDER BY user_id`,
     )
-    .all(householdId, onlyId) as unknown as { expenseId: number; userId: number; shareCents: number }[];
+    .all(householdId, onlyId, onlyId) as unknown as { expenseId: number; userId: number; shareCents: number }[];
 
   const byExpense = new Map<number, Expense['shares']>();
   for (const { expenseId, userId, shareCents } of shares) {
