@@ -1,0 +1,35 @@
+{
+  "name": "tabsplit",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Split household bills with your roommates. Runs entirely on your own computer.",
+  "type": "module",
+  "engines": {
+    "node": ">=22.13.0"
+  },
+  "scripts": {
+    "postinstall": "npm run build",
+    "build": "node -e \"fs.rmSync('dist',{recursive:true,force:true})\" && tsc -p client/tsconfig.json && vite build && tsc -p tsconfig.server.json",
+    "start": "node --disable-warning=ExperimentalWarning dist/server/index.js",
+    "reset": "node --disable-warning=ExperimentalWarning dist/server/reset.js",
+    "test": "node -e \"fs.rmSync('dist-test',{recursive:true,force:true})\" && tsc -p tsconfig.test.json && node --disable-warning=ExperimentalWarning --test \"dist-test/tests/*.test.js\""
+  },
+  "dependencies": {
+    "express": "^5.3.0",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@fontsource-variable/atkinson-hyperlegible-next": "^5.3.1",
+    "@fontsource-variable/bricolage-grotesque": "^5.3.2",
+    "@types/express": "^5.0.6",
+    "@types/node": "^22.20.8",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.4.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "react-router": "^7.18.8",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.5"
+  }
+}
